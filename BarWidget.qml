@@ -111,7 +111,13 @@ BarWidget {
     function onDisconnectRequested() { root.beginDisconnect() }
   }
 
-  implicitWidth: button.visible ? button.implicitWidth : 0
+  // On a left/right bar the slot is only barSize wide, so the meeting title
+  // cannot fit: show the calendar glyph alone (it then takes the shell's icon
+  // slot) and leave the details to the tooltip. Colour, dimming and the pulse
+  // still signal state.
+  readonly property bool compact: root.vertical
+
+  implicitWidth: button.visible ? (root.vertical ? root.barSize : button.implicitWidth) : 0
   implicitHeight: button.implicitHeight
 
   // True while the instant cache-only run is in flight.
@@ -295,7 +301,8 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     // With no meeting, show a dimmed bare icon so the widget stays visible.
-    text: root.connecting ? Model.connectionLabel(root.connectPhase, false)
+    text: root.compact ? Model.icon
+      : root.connecting ? Model.connectionLabel(root.connectPhase, false)
       : root.meeting ? Model.label(root.meeting, root.maxTitleLength, root.nowMs)
       : root.connectFailed ? Model.connectionLabel("", true) : Model.icon
     dimmed: !root.meeting && !root.connecting

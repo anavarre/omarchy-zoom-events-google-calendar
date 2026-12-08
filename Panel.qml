@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -86,9 +87,10 @@ Panel {
 
   // The panel sits on the popup surface, so colours come from the popup roles
   // (not the bar's) and accent / urgent are lifted to a readable contrast on it.
-  readonly property color foreground: Color.popups.text
-  readonly property color accent: Model.readable(Color.accent, Color.popups.background, root.foreground, 4.5)
-  readonly property color urgent: Model.readable(Color.urgent, Color.popups.background, root.foreground, 4.5)
+  // Qualified: Qt 6.12's QtQuick.Color shadows a bare "Color".
+  readonly property color foreground: Commons.Color.popups.text
+  readonly property color accent: Model.readable(Commons.Color.accent, Commons.Color.popups.background, root.foreground, 4.5)
+  readonly property color urgent: Model.readable(Commons.Color.urgent, Commons.Color.popups.background, root.foreground, 4.5)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   function open() { root.controller.show() }
