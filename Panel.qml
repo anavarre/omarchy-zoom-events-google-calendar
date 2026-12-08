@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -86,9 +87,10 @@ Panel {
 
   // The panel sits on the popup surface, so colours come from the popup roles
   // (not the bar's) and accent / urgent are lifted to a readable contrast on it.
-  readonly property color foreground: Color.popups.text
-  readonly property color accent: Model.readable(Color.accent, Color.popups.background, root.foreground, 4.5)
-  readonly property color urgent: Model.readable(Color.urgent, Color.popups.background, root.foreground, 4.5)
+  // Qualified: Qt 6.12's QtQuick.Color shadows a bare "Color".
+  readonly property color foreground: Commons.Color.popups.text
+  readonly property color accent: Model.readable(Commons.Color.accent, Commons.Color.popups.background, root.foreground, 4.5)
+  readonly property color urgent: Model.readable(Commons.Color.urgent, Commons.Color.popups.background, root.foreground, 4.5)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   function open() { root.controller.show() }
@@ -717,6 +719,85 @@ Panel {
               fontSize: root.fs(Style.font.bodySmall)
               onClicked: root.stepTextSize(1)
             }
+          }
+        }
+      }
+
+      // ---------- Alerts ----------
+      Item { width: 1; height: Style.space(16); visible: root.showConfig }
+
+      Column {
+        width: parent.width
+        visible: root.showConfig
+        spacing: Style.space(8)
+
+        Text {
+          textFormat: Text.PlainText
+          width: parent.width
+          text: "Alerts"
+          color: root.accent
+          font.family: root.fontFamily
+          font.pixelSize: root.headerSize
+          font.bold: true
+        }
+
+        Item {
+          width: parent.width
+          height: Math.max(alertEnabledCaption.implicitHeight, alertEnabledSwitch.implicitHeight)
+          opacity: alertEnabledSwitch.enabled ? 1 : 0.5
+
+          Text {
+            textFormat: Text.PlainText
+            id: alertEnabledCaption
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - alertEnabledSwitch.width - Style.space(8)
+            text: "Warn 5 minutes before a meeting"
+            elide: Text.ElideRight
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: root.fs(Style.font.body)
+          }
+
+          ToggleSwitch {
+            id: alertEnabledSwitch
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            enabled: root.host !== null && true
+            checked: root.host ? root.host.alertEnabled : true
+            foreground: root.foreground
+            accent: root.accent
+            onToggled: if (root.host) root.host.setAlertEnabled(!checked)
+          }
+        }
+
+        Item {
+          width: parent.width
+          height: Math.max(flashEnabledCaption.implicitHeight, flashEnabledSwitch.implicitHeight)
+          opacity: flashEnabledSwitch.enabled ? 1 : 0.5
+
+          Text {
+            textFormat: Text.PlainText
+            id: flashEnabledCaption
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - flashEnabledSwitch.width - Style.space(8)
+            text: "Flash in the last minute"
+            elide: Text.ElideRight
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: root.fs(Style.font.body)
+          }
+
+          ToggleSwitch {
+            id: flashEnabledSwitch
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            enabled: root.host !== null && root.host.alertEnabled
+            checked: root.host ? root.host.flashEnabled : true
+            foreground: root.foreground
+            accent: root.accent
+            onToggled: if (root.host) root.host.setFlashEnabled(!checked)
           }
         }
       }
